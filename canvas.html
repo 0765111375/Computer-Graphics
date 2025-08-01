@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page title</title>
+    <script>
+        var canvas;
+        var graphics;
+        //let d = new Date();
+        
+        
+        function line(x1, y1, x2, y2){
+        graphics.beginPath();//start a new drawing line/shape
+        graphics.moveTo(x1, y1);//move the pen to start drawing point(x1,y1)
+        graphics.lineTo(x2, y2);//draw a straight line to (x2, y2)
+        graphics.stroke();//actually draw the line on the canvas
+        }
+
+        function circle(r, cx, cy, n){
+            const eq = (2 * Math.PI)/n;
+
+            let prevX = r * Math.cos(0)+cx;
+            let prevY = r * Math.sin(0)+cy;
+
+            for(let i=1;i<=n;i++){
+                const theta = i*eq;
+                const currX = r * Math.cos(theta) + cx;
+                const currY = r * Math.sin(theta) + cy;
+            
+                line(prevX,prevY,currX,currY);
+
+                prevX=currX;
+                prevY=currY;
+            }
+        }
+
+        function tics(rShort, rLong, cx, cy, n){
+            const eq=(2 * Math.PI)/n;
+
+            for(let i=0;i<n;i++){
+                const theta = i*eq;
+
+                const x1 = rShort * Math.cos(theta) + cx;
+                const y1 = rShort * Math.sin(theta) + cy;
+
+                const x2 = rLong * Math.cos(theta) + cx;
+                const y2 = rLong * Math.sin(theta) + cy;
+            
+                line(x1,y1,x2,y2);
+
+                
+            }
+
+        }
+
+        function hands(cx, cy, rHr, rMin, rSec){
+
+            const d= new Date();
+
+            const sec = d.getSeconds();
+            const min = d.getMinutes();
+            const hr = d.getHours();
+
+            const secTheta = 2 * Math.PI * (sec/60);
+            const minTheta = 2 * Math.PI * ((min + sec/60 )/60);
+           const hrTheta = 2 * Math.PI * ((hr % 12 + min / 60) / 12);
+
+
+            let x1 = rSec * Math.sin(secTheta) + cx;
+            let y1 = -rSec * Math.cos(secTheta) + cy;
+            line(cx, cy, x1, y1);
+
+            let x2 = rMin * Math.sin(minTheta) + cx;
+            let y2 = -rMin * Math.cos(minTheta) + cy;
+            line(cx, cy, x2, y2);
+
+             let x3 = rHr * Math.sin(hrTheta) + cx;
+            let y3 = -rHr * Math.cos(hrTheta) + cy;
+            line(cx, cy, x3, y3);
+
+
+        }
+
+        function updateClock(){
+
+            graphics.clearRect(0,0,canvas.width, canvas.height);
+            circle(240,300,300,200)
+
+            tics(240,220,300,300,12);
+            tics(240,235,300,300,60);
+
+            hands(300,300,100,150,220);
+
+            const now = new Date();
+            document.getElementById("some_id").innerHTML= now.toLocaleTimeString();
+        
+        }
+
+       
+        function init(){
+         
+        canvas = document.getElementById("myCanvas");
+        graphics = canvas.getContext("2d");
+          
+        line(0,300,600,300);
+        line(300,0,300,600);
+
+        setInterval(updateClock,1000);
+
+        updateClock();
+        }
+
+  
+        window.onload=init;
+    </script>
+</head>
+<body onload="init()">
+        <h1>My Heading</h1>
+        <p id="some_id">This is a very basic webpage.</p>
+        <canvas id="myCanvas" width="600" height="600"
+        style="border:1px solid #d3d3d3;">
+        Your browser does not support the HTML5 canvas tag.
+        </canvas>
+</body>
+
+    <script>
+        // This will run as the browser's interpreter reaches the line.
+        //alert("Hello World!");
+    </script>
+
+</html>
